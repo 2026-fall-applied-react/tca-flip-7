@@ -309,7 +309,7 @@ const App = () => {
                   onClick={
                     async () => await localforage.setItem(
                       "email",
-                      emailDialog,
+                      emailInDialog,
                     ) 
                   }
                 >
