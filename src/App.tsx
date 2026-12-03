@@ -76,6 +76,8 @@ const App = () => {
 
   const [theme, setTheme] = useState(DEFAULT_THEME);
 
+  const [emailInDialog, setEmailInDialog] = useState("");
+
   useEffect(
     () => {
 
@@ -274,13 +276,27 @@ const App = () => {
             <h3 
               className="font-bold text-lg"
             >
-              Hello!
+              Enter email...
             </h3>
             <p 
               className="py-4"
             >
-              Press ESC key or click the button below to close
+              For saving and loading game results, they will be public, but
+              nobody will email you...
             </p>
+            <input 
+              type="text"
+              className="input input-bordered w-full mt-3"
+              placeholder='email address'
+              value={
+                emailInDialog
+              } 
+              onChange={
+                (e) => setEmailInDialog(
+                  e.target.value
+                )
+              }
+            />
             <div 
               className="modal-action"
             >
@@ -291,7 +307,7 @@ const App = () => {
                 <button 
                   className="btn"
                   onClick={
-                    () => console.log("closing modal")
+                    () => console.log(emailInDialog)
                   }
                 >
                   Save
