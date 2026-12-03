@@ -307,7 +307,10 @@ const App = () => {
                 <button 
                   className="btn"
                   onClick={
-                    () => console.log(emailInDialog)
+                    async () => await localforage.setItem(
+                      "email",
+                      emailDialog,
+                    ) 
                   }
                 >
                   Save
