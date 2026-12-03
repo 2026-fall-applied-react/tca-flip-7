@@ -106,6 +106,34 @@ const App = () => {
     [],
   );
 
+  useEffect(
+    () => {
+
+      const loadEmail = async () => {
+
+        const savedEmail = await localforage.getItem<string>(
+          "email"
+        ) ?? "";
+
+        if (!ignore) {
+          setEmailInDialog(
+            savedEmail
+          );
+        }
+      };
+
+      let ignore = false;
+      loadEmail();
+
+      return (
+        () => {
+          ignore = true;
+        }
+      );
+    },
+    [],
+  );  
+
   //
   // derived or calculated state and helper funcs
   //
