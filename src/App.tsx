@@ -15,51 +15,6 @@ import {
   loadGamesFromCloud,
 } from './tca-cloud-api'
 
-const dummyGameResults: GameResult[] = [
-    {
-        winner: "Bryson",
-        players: [
-            "Zack",
-            "Bryson",
-            "Tom",
-        ],
-        start: "2026-10-03T22:56:41.883Z",
-        end: "2026-10-03T23:06:59.883Z",
-        cardDraws: [],
-    },
-    {
-        winner: "Bryson",
-        players: [
-            "Bryson",
-            "Tom",
-            "Suzzie",
-        ],
-        start: "2026-10-03T22:56:41.883Z",
-        end: "2026-10-03T23:06:59.883Z",    
-        cardDraws: [],
-      },
-    {
-        winner: "Zack",
-        players: [
-            "Zack",
-            "Suzzie",
-        ],
-        start: "2026-10-03T22:56:41.883Z",
-        end: "2026-10-03T23:06:59.883Z",            
-        cardDraws: [],
-      },
-    {
-        winner: "John",
-        players: [
-            "John",
-            "Tom",
-        ],
-        start: "2026-10-05T22:56:41.883Z",
-        end: "2026-10-05T23:16:02.883Z",        
-        cardDraws: [],
-      },
-];
-
 const DEFAULT_THEME = "flip7-light";
 const OTHER_THEME = "flip7-dark";
 
@@ -71,8 +26,7 @@ const App = () => {
 
   const emailDialog = useRef<HTMLDialogElement | null>(null);
 
-  // const [gameResults, setGameResults] = useState<GameResult[]>([]);
-  const [gameResults, setGameResults] = useState<GameResult[]>(dummyGameResults);
+  const [gameResults, setGameResults] = useState<GameResult[]>([]);
 
   const [title, setTitle] = useState(APP_TITLE);
 
@@ -141,6 +95,37 @@ const App = () => {
       );
     },
     [],
+  );  
+
+  useEffect(
+    () => {
+
+      const loadGameResults = async () => {
+
+        const savedGameResults = await loadGamesFromCloud(
+          emailForCloudApi,
+          "tca-flip-7-26f",
+        ) ?? [];
+
+        if (!ignore) {
+          setGameResults(
+            savedGameResults,
+          );
+        }
+      };
+
+      let ignore = false;
+      loadGameResults();
+
+      return (
+        () => {
+          ignore = true;
+        }
+      );
+    },
+    [
+      emailForCloudApi
+    ],
   );  
 
   //
