@@ -10,6 +10,10 @@ import { Play } from './Play'
 import { getGameDurations, getGeneralFacts, getLeaderboard, getLuckyPlayers, getPreviousPlayers, getUnluckyPlayers, getWinStreaks, type GameResult } from './GameResults'
 import { useEffect, useRef, useState } from 'react'
 import localforage from 'localforage'
+import {
+  saveGameToCloud,
+  loadGamesFromCloud,
+} from './tca-cloud-api'
 
 const dummyGameResults: GameResult[] = [
     {
@@ -78,6 +82,8 @@ const App = () => {
 
   const [emailInDialog, setEmailInDialog] = useState("");
 
+  const [emailForCloudApi, setEmailForCloudApi] = useState("");
+
   useEffect(
     () => {
 
@@ -117,7 +123,10 @@ const App = () => {
 
         if (!ignore) {
           setEmailInDialog(
-            savedEmail
+            savedEmail,
+          );
+          setEmailForCloudApi(
+            savedEmail,
           );
         }
       };
@@ -137,12 +146,32 @@ const App = () => {
   //
   // derived or calculated state and helper funcs
   //
-  const addNewGameResult = (newGameResult: GameResult) => setGameResults(
-    [
-      ...gameResults,
-      newGameResult,
-    ]
-  );
+  const addNewGameResult = async (newGameResult: GameResult) => {
+
+    try {
+
+      // save the new game result to the cloud
+      if (emailForCloudApi.length > 0) {
+        await saveGameToCloud(
+          emailForCloudApi,
+          "tca-flip-7-26f",
+          newGameResult.end,
+          newGameResult,
+        );
+      }
+
+      // optimistically, update the lifted state
+      setGameResults(
+        [
+          ...gameResults,
+          newGameResult,
+        ]
+      );
+    }
+    catch (error) {
+      console.error(error);
+    }
+  }
 
   //
   // returns jsx
@@ -335,10 +364,18 @@ const App = () => {
                 <button 
                   className="btn"
                   onClick={
-                    async () => await localforage.setItem(
-                      "email",
-                      emailInDialog,
-                    ) 
+                    async () => {
+                      const emailThatWasSaved = await localforage.setItem(
+                        "email",
+                        emailInDialog,
+                      );
+
+                      if (emailThatWasSaved.length > 0) {
+                        setEmailForCloudApi(
+                          emailThatWasSaved
+                        );
+                      }
+                    } 
                   }
                 >
                   Save
